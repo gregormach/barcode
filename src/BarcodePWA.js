@@ -106,12 +106,20 @@ const BarcodePWA = () => {
                 type: "LiveStream",
                 target: scannerRef.current,
                 constraints: {
-                    width: 550,
+                    width: 500,
                     height: 400,
                     facingMode: "environment",
                     deviceId: selectedCamera
-                }
+                },
+                area: { // defines rectangle of the detection/localization area
+                    top: "0%",    // top offset
+                    right: "0%",  // right offset
+                    left: "0%",   // left offset
+                    bottom: "0%"  // bottom offset
+                },
+                singleChannel: false
             },
+            frequency: 10,
             decoder: {
                 readers: [
                     "ean_reader"
@@ -122,13 +130,35 @@ const BarcodePWA = () => {
                     "upc_reader",
                     "upc_e_reader"*/
                 ]
+                ,
+                debug: {
+                    drawBoundingBox: false,
+                    showFrequency: false,
+                    drawScanline: false,
+                    showPattern: false
+                },
+                multiple: false
             },
             locator: {
-                patchSize: "large",
-                halfSample: true
+                halfSample: true,
+                patchSize: "large", // x-small, small, medium, large, x-large
+                debug: {
+                    showCanvas: false,
+                    showPatches: false,
+                    showFoundPatches: false,
+                    showSkeleton: false,
+                    showLabels: false,
+                    showPatchLabels: false,
+                    showRemainingPatchLabels: false,
+                    boxFromPatches: {
+                        showTransformed: false,
+                        showTransformedBox: false,
+                        showBB: false
+                    }
+                }
             },
-            locate: true,
-            numOfWorkers: 9
+            locate: false,
+            numOfWorkers: 1
         }, (err) => {
             if (err) {
                 console.error("Error al inicializar Quagga:", err);
@@ -144,14 +174,26 @@ const BarcodePWA = () => {
             const format = data.codeResult.format;
 
             // Evitar duplicados recientes
-            if (!results.some(result => result.code === code && result.format === format)) {
+            /*if (!results.some(result => result.code === code)) {
+                //if (!results.some(result => result.code === code && result.format === format)) {
                 setResults(prev => [...prev, { code, format, timestamp: new Date() }]);
+                const data = [...new Map(results.map(item => [item.code, item])).values()];
+                setResults(data);
 
                 // Vibración en dispositivos móviles
                 if (navigator.vibrate) {
-                    navigator.vibrate(1000);
+                    navigator.vibrate(500);
                 }
+            }*/
+            if (!!data) {
+                setResults([{
+                    code: code,
+                    format: format,
+                    timestamp: new Date(),
+                }]);
+                return true;
             }
+
         });
     };
 
@@ -213,40 +255,46 @@ const BarcodePWA = () => {
     const Results = ({ results, scanning }) => {
 
         console.log(true);
-        
-        const resultado = [...new Map(results.map(item => [item.code, item])).values()];
+        if (!!results) {
+            //console.log(results);
+            const data = [...new Map(results.map(item => [item.code, item])).values()];
 
-        return (
+            return (
 
-            <div className="results">
-                <h3>Resultados ({resultado.length})</h3>
-                {resultado.length > 0 ? (
-                    resultado.map((result, index) => (
-                        <div key={index} className="result-item">
-                            <div className="result-code">{result.code}</div>
-                            <div className="result-format">Formato: {result.format}</div>
-                            <div className="result-time">
-                                Hora: {result.timestamp.toLocaleTimeString()}
+                <div className="results">
+                    <h3>Resultados ({data.length})</h3>
+                    {data.length > 0 ? (
+                        data.map((result, index) => (
+                            <div key={index} className="result-item">
+                                <div className="result-code">{result.code}</div>
+                                <div className="result-format">Formato: {result.format}</div>
+                                <div className="result-time">
+                                    Hora: {result.timestamp.toLocaleTimeString()}
+                                </div>
                             </div>
+                        ))
+                    ) : (
+                        <div className="empty-results">
+                            {scanning
+                                ? "Escaneando... Apunta hacia un código de barras"
+                                : "Presiona 'Iniciar Escaneo' para comenzar"
+                            }
                         </div>
-                    ))
-                ) : (
-                    <div className="empty-results">
-                        {scanning
-                            ? "Escaneando... Apunta hacia un código de barras"
-                            : "Presiona 'Iniciar Escaneo' para comenzar"
-                        }
-                    </div>
-                )}
-            </div>
+                    )}
+                </div>
 
-        );
+            );
+        }
+        else {
+            console.log('no hay nada');
+            return true;
+        }
     };
 
     return (
         <div className="container">
             <header>
-                <h2>Lector de Códigos PWA</h2>
+                <h2>Lector de Códigos</h2>
                 <p className="subtitle">Para Android</p>
                 {deferredPrompt && (
                     <button className="install-btn" onClick={installPWA} title="Instalar aplicación">
