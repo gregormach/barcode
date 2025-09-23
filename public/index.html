@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lector de Códigos de Barras</title>
+    <!--script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script-->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lector de Códigos de Barras</title>
-  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!--script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script-->
-</head>
-
-<body>
-  <noscript>You need to enable JavaScript to run this app.</noscript>
-  <div id="root"></div>
-  <!--
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
 
@@ -24,12 +23,12 @@
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
-  <script>
-    // Registrar Service Worker para funcionalidad PWA
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        // Service Worker simple en línea
-        const swContent = `
+    <!--script>
+      // Registrar Service Worker para funcionalidad PWA
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          // Service Worker simple en línea
+          const swContent = `
                     self.addEventListener('install', event => {
                         console.log('Service Worker instalado');
                     });
@@ -39,43 +38,48 @@
                     });
                 `;
 
-        const blob = new Blob([swContent], { type: 'application/javascript' });
-        const swURL = URL.createObjectURL(blob);
-
-        navigator.serviceWorker.register(swURL)
-          .then(registration => {
-            console.log('SW registrado: ', registration);
-          })
-          .catch(registrationError => {
-            console.log('Error al registrar SW: ', registrationError);
+          const blob = new Blob([swContent], {
+            type: "application/javascript",
           });
+          const swURL = URL.createObjectURL(blob);
+
+          navigator.serviceWorker
+            .register(swURL)
+            .then((registration) => {
+              console.log("SW registrado: ", registration);
+            })
+            .catch((registrationError) => {
+              console.log("Error al registrar SW: ", registrationError);
+            });
+        });
+      }
+
+      // Crear manifest dinámicamente
+      const manifest = {
+        name: "Lector de Códigos PWA",
+        short_name: "BarcodeScan",
+        description: "Aplicación para leer códigos de barras con la cámara",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#4a6bff",
+        theme_color: "#4a6bff",
+        orientation: "portrait-primary",
+        icons: [
+          {
+            src: "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📷</text></svg>",
+            sizes:
+              "72x72 96x96 128x128 144x144 152x152 192x192 384x384 512x512",
+            type: "image/svg+xml",
+          },
+        ],
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], {
+        type: "application/json",
       });
-    }
+      const manifestURL = URL.createObjectURL(manifestBlob);
 
-    // Crear manifest dinámicamente
-    const manifest = {
-      "name": "Lector de Códigos PWA",
-      "short_name": "BarcodeScan",
-      "description": "Aplicación para leer códigos de barras con la cámara",
-      "start_url": ".",
-      "display": "standalone",
-      "background_color": "#4a6bff",
-      "theme_color": "#4a6bff",
-      "orientation": "portrait-primary",
-      "icons": [
-        {
-          "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📷</text></svg>",
-          "sizes": "72x72 96x96 128x128 144x144 152x152 192x192 384x384 512x512",
-          "type": "image/svg+xml"
-        }
-      ]
-    };
-
-    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    const manifestURL = URL.createObjectURL(manifestBlob);
-
-    document.querySelector('link[rel="manifest"]').href = manifestURL;
-  </script>
-</body>
-
+      document.querySelector('link[rel="manifest"]').href = manifestURL;
+    </script-->
+  </body>
 </html>
