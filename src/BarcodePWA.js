@@ -1,9 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-//const { useState, useEffect, useRef } = React;
 
-//import Quagga from '@ericblade/quagga2'; // ES6
 import Quagga from "quagga"; // ES6
-//const Quagga = require('quagga').default;
 
 const BarcodePWA = () => {
   const [scanning, setScanning] = useState(false);
@@ -113,8 +110,8 @@ const BarcodePWA = () => {
           type: "LiveStream",
           target: scannerRef.current,
           constraints: {
-            width: 600,
-            height: 500,
+            width: 340,
+            height: 600,
             facingMode: "environment",
             deviceId: selectedCamera,
           },
@@ -127,7 +124,7 @@ const BarcodePWA = () => {
           },
           singleChannel: false,
         },
-        frequency: 12,
+        frequency: 10,
         decoder: {
           readers: [
             "ean_reader",
@@ -148,14 +145,14 @@ const BarcodePWA = () => {
         },
         locator: {
           halfSample: true,
-          patchSize: "large", // x-small, small, medium, large, x-large
+          patchSize: "medium", // x-small, small, medium, large, x-large
           debug: {
-            showCanvas: true,
+            showCanvas: false,
             showPatches: false,
             showFoundPatches: false,
             showSkeleton: false,
             showLabels: false,
-            showPatchLabels: true,
+            showPatchLabels: false,
             showRemainingPatchLabels: false,
             boxFromPatches: {
               showTransformed: false,
@@ -274,22 +271,22 @@ const BarcodePWA = () => {
 
       return (
         <div className="results">
-          <h3>Resultados ({data.length})</h3>
+          {/*<h3>Resultados ({data.length})</h3>*/}
           {data.length > 0 ? (
             data.map((result, index) => (
               <div key={index} className="result-item">
                 <div className="result-code">{result.code}</div>
-                <div className="result-format">Formato: {result.format}</div>
+                {/*<div className="result-format">Formato: {result.format}</div>
                 <div className="result-time">
                   Hora: {result.timestamp.toLocaleTimeString()}
-                </div>
+                </div>*/}
               </div>
             ))
           ) : (
             <div className="empty-results">
-              {scanning
+              {/*scanning
                 ? "Escaneando... Apunta hacia un código de barras"
-                : "Presiona 'Iniciar Escaneo' para comenzar"}
+                : "Presiona 'Iniciar Escaneo' para comenzar"*/}
             </div>
           )}
         </div>
@@ -366,6 +363,7 @@ const BarcodePWA = () => {
             ))}
           </select>
         )}
+        <Results results={results} scanning={scanning} />
 
         <div id="scanner" ref={scannerRef}>
           {scanning && (
@@ -380,7 +378,7 @@ const BarcodePWA = () => {
           )}
         </div>
 
-        {scanning && <div className="scanner-status">Escaneando...</div>}
+        {/*scanning && <div className="scanner-status">Escaneando...</div>*/}
 
         <div className="controls">
           <button
@@ -400,7 +398,7 @@ const BarcodePWA = () => {
           </button>
         </div>
 
-        <Results results={results} scanning={scanning} />
+        
       </div>
     </div>
   );
